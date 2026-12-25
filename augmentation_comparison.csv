@@ -1,0 +1,3 @@
+Model,Test Accuracy (%),Macro F1-score (%)
+Baseline CNN,52.61,45.04
+Data Augmentation CNN,53.46893285037615,43.24811675330503

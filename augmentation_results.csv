@@ -1,0 +1,2 @@
+model,test_accuracy,macro_f1,train_accuracy,validation_accuracy,train_loss,validation_loss,training_time_minutes
+Data Augmentation CNN,0.5346893285037615,0.43248116753305027,0.5084045319465081,0.5282317979197623,1.275643551509058,1.238660394525457,5.773677988847097
