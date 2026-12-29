@@ -1,316 +1,281 @@
 # Facial Expression Recognition Using CNN
 
-## Project Overview
-
-This project investigates facial expression recognition using
-Convolutional Neural Networks (CNNs) and the FER2013 dataset.
-
-The main goal is to study the individual and combined effects
-of Data Augmentation and Class Imbalance Handling on model
-performance, particularly for underrepresented expression classes.
-
-The project focuses on recognizing visible facial expressions
-rather than determining a person's actual emotional state.
-
 ## Team Members
 
-- Haya Hany Abo Said
-- Shahd Ayman Falyouna
-- Mariam Osama Awad Allah
+| Name | Student ID |
+|---|---|
+| Haya Hany Abo Said | 220230264 |
+| Shahd Ayman Falyouna | 220244810 |
+| Mariam Osama Awad Allah | 220240512 |
 
-## Project Objectives
+## 1. Project Overview
+
+This project investigates the individual and combined effects of data augmentation and class imbalance handling on facial expression recognition using a Convolutional Neural Network (CNN) and the FER2013 dataset.
+
+The model classifies grayscale facial images into seven expression categories: Angry, Disgust, Fear, Happy, Neutral, Sad, and Surprise.
+
+The project focuses on recognizing visible facial expressions rather than determining a person's actual emotional state.
+
+## 2. Project Objectives
 
 - Develop a baseline CNN for facial expression classification.
-- Investigate the impact of data augmentation.
-- Address class imbalance using Weighted Cross-Entropy Loss.
+- Investigate the effect of data augmentation.
+- Investigate the effect of class imbalance handling.
 - Evaluate the combined effect of both techniques.
 - Compare models under consistent experimental conditions.
-- Analyze classification errors using confusion matrices.
-- Improve recognition of underrepresented expression classes.
+- Analyze classification errors and performance on underrepresented classes.
 
-## Dataset
+## 3. Dataset
 
-The project uses the FER2013 dataset, which originally contains
-35,887 grayscale facial images with a resolution of 48 × 48 pixels.
+The project uses the FER2013 dataset, which contains 35,887 labeled grayscale facial images with a resolution of 48 × 48 pixels.
 
-### Expression Classes
+**Dataset source:**  
+https://www.kaggle.com/datasets/msambare/fer2013
 
-| Label | Expression |
-|-------|------------|
-| 0 | Angry |
-| 1 | Disgust |
-| 2 | Fear |
-| 3 | Happy |
-| 4 | Neutral |
-| 5 | Sad |
-| 6 | Surprise |
+### Original Dataset
 
-Dataset source:
-[FER2013 - Kaggle](https://www.kaggle.com/datasets/msambare/fer2013)
+| Split | Number of Images |
+|---|---:|
+| Training | 28,709 |
+| Testing | 7,178 |
+| Total | 35,887 |
 
-### Dataset Preparation
+## 4. Project Experiments
 
-The dataset preparation process includes:
+Four experimental settings are planned to investigate the effects of the selected techniques.
 
-- Exploratory Data Analysis (EDA).
-- Class distribution analysis.
-- Corrupted image detection.
-- Duplicate image detection.
-- Conflicting label detection.
-- Data leakage prevention.
-- Stratified training and validation splitting.
-- Image preprocessing and tensor conversion.
+| Experiment | Data Augmentation | Class Imbalance Handling | Status |
+|---|---|---|---|
+| Baseline CNN | No | No | Completed |
+| Augmentation Only | Yes | No | Planned |
+| Imbalance Handling Only | No | Yes | Planned |
+| Combined Model | Yes | Yes | Planned |
 
-### Final Dataset Distribution
+All experiments will use the same dataset splits, CNN architecture, evaluation metrics, training settings, and random seeds, except for the technique being investigated.
 
-| Dataset | Number of Images |
-|---------|-----------------:|
+## 5. Phase 1: Data Preparation
+
+The first phase included:
+
+- Loading and exploring the FER2013 dataset.
+- Visualizing samples from all seven classes.
+- Examining class distribution.
+- Checking image readability, dimensions, and color modes.
+- Detecting exact duplicate images.
+- Removing training images with conflicting labels.
+- Removing training images that also appeared in the test set.
+- Creating stratified training and validation sets.
+- Preparing image transformations and DataLoaders.
+- Saving dataset splits for subsequent experiments.
+
+### Data Cleaning Results
+
+| Description | Result |
+|---|---:|
+| Original training images | 28,709 |
+| Unreadable images | 0 |
+| Excess exact duplicates in original training data | 1,236 |
+| Conflicting-label image groups | 39 |
+| Training images after initial cleaning | 27,434 |
+| Exact overlaps removed from training against the test set | 514 |
+| Clean images available for training and validation | 26,920 |
+
+### Final Dataset Splits
+
+| Split | Number of Images |
+|---|---:|
 | Training | 21,536 |
 | Validation | 5,384 |
 | Testing | 7,178 |
-| **Total** | **34,098** |
+| Total | 34,098 |
 
-## CNN Architecture
+The cleaned training pool was divided using an 80/20 stratified split with random state 42. The original test set was retained.
 
-The same baseline CNN architecture is used across experiments
-to support a fair comparison.
+No exact image overlap was detected between the final training, validation, and test splits during data preparation.
 
-| Layer | Configuration |
-|-------|---------------|
+### Final Class Distribution
+
+| Class | Training | Validation | Test |
+|---|---:|---:|---:|
+| Angry | 3,022 | 755 | 958 |
+| Disgust | 281 | 70 | 111 |
+| Fear | 3,038 | 759 | 1,024 |
+| Happy | 5,625 | 1,406 | 1,774 |
+| Neutral | 3,857 | 965 | 1,233 |
+| Sad | 3,743 | 936 | 1,247 |
+| Surprise | 1,970 | 493 | 831 |
+| Total | 21,536 | 5,384 | 7,178 |
+
+The distribution indicates substantial class imbalance, particularly between Happy and Disgust.
+
+## 6. Phase 2: Baseline CNN
+
+The baseline model was developed using PyTorch without data augmentation or class imbalance handling.
+
+### Model Architecture
+
+| Layer | Output Shape |
+|---|---|
 | Input | 1 × 48 × 48 |
-| Conv2D | 32 filters, 3 × 3 |
-| Activation | ReLU |
-| MaxPooling | 2 × 2 |
-| Conv2D | 64 filters, 3 × 3 |
-| Activation | ReLU |
-| MaxPooling | 2 × 2 |
-| Conv2D | 128 filters, 3 × 3 |
-| Activation | ReLU |
-| MaxPooling | 2 × 2 |
-| Flatten | 4,608 features |
-| Fully Connected | 128 neurons |
-| Activation | ReLU |
-| Dropout | 0.5 |
-| Output | 7 neurons |
+| Conv2D + ReLU + MaxPool | 32 × 24 × 24 |
+| Conv2D + ReLU + MaxPool | 64 × 12 × 12 |
+| Conv2D + ReLU + MaxPool | 128 × 6 × 6 |
+| Flatten | 4,608 |
+| Fully Connected + ReLU | 128 |
+| Dropout | 128 |
+| Output Layer | 7 |
 
-## Training Configuration
+### Training Configuration
 
 | Parameter | Value |
-|-----------|-------|
+|---|---|
 | Framework | PyTorch |
 | Optimizer | Adam |
 | Learning Rate | 0.001 |
 | Batch Size | 64 |
-| Epochs | 20 |
+| Epochs per Run | 20 |
+| Loss Function | CrossEntropyLoss |
 | Dropout | 0.5 |
-| Loss Function | Cross-Entropy / Weighted Cross-Entropy |
-| Hardware | NVIDIA Tesla T4 GPU |
+| Random Seeds | 42, 123, 2026 |
+| Model Selection | Highest Validation Macro F1-score |
+| Data Augmentation | None |
+| Class Imbalance Handling | None |
+| Training Environment | Google Colab with GPU |
 
-## Experimental Methodology
+Image preprocessing converts images into single-channel tensors with pixel values in the range [0, 1].
 
-Four experimental settings are planned.
+Three independent training runs were completed. A new model and optimizer were initialized for each random seed. The best checkpoint was selected using validation macro F1-score before test evaluation.
 
-### Experiment 1 — Baseline Model
+## 7. Baseline Results
 
-A standard CNN trained without data augmentation or class weights.
+### Overall Test Performance
 
-This experiment provides a reference for evaluating the effects
-of the proposed improvement techniques.
+| Random Seed | Accuracy (%) | Macro F1-score (%) |
+|---|---:|---:|
+| 42 | 53.15 | 45.24 |
+| 123 | 52.90 | 44.43 |
+| 2026 | 53.33 | 46.53 |
+| Mean | 53.13 | 45.40 |
+| Standard Deviation | 0.22 | 1.06 |
 
-### Experiment 2 — Data Augmentation
+### Best Model Selection
 
-Data augmentation is applied to the training images to increase
-their diversity and improve model generalization.
+| Random Seed | Best Epoch | Validation Macro F1 (%) |
+|---|---:|---:|
+| 42 | 20 | 45.13 |
+| 123 | 19 | 43.79 |
+| 2026 | 20 | 45.11 |
 
-Validation and testing images are not augmented.
+### Mean Per-class Recall
 
-### Experiment 3 — Class Imbalance Handling
+| Class | Mean Recall (%) | Std (Percentage Points) |
+|---|---:|---:|
+| Angry | 41.41 | 1.97 |
+| Disgust | 4.50 | 5.02 |
+| Fear | 30.79 | 4.60 |
+| Happy | 76.34 | 2.06 |
+| Neutral | 51.20 | 3.37 |
+| Sad | 47.61 | 1.09 |
+| Surprise | 62.21 | 3.53 |
 
-Weighted Cross-Entropy Loss is used to increase the contribution
-of underrepresented classes during training.
+### Key Observations
 
-Class weights are calculated using the training dataset only.
+- The baseline achieved a mean test accuracy of 53.13%.
+- The mean macro F1-score was 45.40%.
+- Overall performance was relatively consistent across the three random seeds.
+- Happy achieved the highest mean recall.
+- Disgust achieved the lowest mean recall.
+- Training and validation curves indicate signs of overfitting during later epochs.
+- These observations motivate the subsequent augmentation and class imbalance experiments.
 
-#### Calculated Class Weights
-
-| Expression | Training Samples | Class Weight |
-|------------|-----------------:|-------------:|
-| Angry | 3,022 | 1.0181 |
-| Disgust | 281 | 10.9487 |
-| Fear | 3,038 | 1.0127 |
-| Happy | 5,625 | 0.5469 |
-| Neutral | 3,857 | 0.7977 |
-| Sad | 3,743 | 0.8220 |
-| Surprise | 1,970 | 1.5617 |
-
-### Experiment 4 — Combined Approach
-
-This experiment combines Data Augmentation and Weighted
-Cross-Entropy Loss to investigate whether both techniques
-can improve model generalization and minority-class recognition.
-
-**Status: Pending**
-
-## Evaluation Metrics
-
-The models are evaluated using:
-
-- Test Accuracy
-- Precision
-- Recall
-- F1-score
-- Macro F1-score
-- Per-class Recall
-- Classification Report
-- Confusion Matrix
-- Training and Validation Curves
-
-Macro F1-score is particularly important because it gives
-equal importance to all expression classes, regardless of
-their number of samples.
-
-## Experimental Results
-
-| Experiment | Test Accuracy | Macro F1-score |
-|------------|--------------:|---------------:|
-| Baseline Model | 52.61% | 45.04% |
-| Data Augmentation | **53.47%** | 43.25% |
-| Class Imbalance | 50.78% | **47.12%** |
-| Combined Approach | Pending | Pending |
-
-### Per-Class Recall Comparison
-
-| Expression | Data Augmentation | Class Imbalance |
-|------------|------------------:|----------------:|
-| Angry | 34.55% | 34.86% |
-| Disgust | 0.00% | **41.44%** |
-| Fear | 21.09% | 24.51% |
-| Happy | 80.27% | 69.62% |
-| Neutral | 57.83% | 51.09% |
-| Sad | 43.87% | 46.03% |
-| Surprise | 73.04% | 69.19% |
-
-## Key Findings
-
-- Data augmentation achieved the highest test accuracy among
-  the completed experiments.
-- Class imbalance handling achieved the highest Macro F1-score.
-- Weighted Cross-Entropy improved Disgust recall from
-  0.00% to 41.44% compared with data augmentation.
-- The class-weighted model correctly classified 46 out of
-  111 Disgust test images.
-- Improving minority-class recognition may reduce overall accuracy.
-- Training and validation curves indicate signs of overfitting,
-  particularly in the class-weighted experiment.
-- Accuracy alone is insufficient for evaluating performance
-  on an imbalanced dataset.
-
-These findings are preliminary and require further evaluation
-using the combined approach and multiple random seeds.
-
-## Technologies and Tools
+## 8. Technologies and Libraries
 
 - Python
 - PyTorch
 - Torchvision
 - NumPy
 - Pandas
-- Scikit-learn
 - Matplotlib
-- Seaborn
+- Scikit-learn
 - Pillow
 - Google Colab
-- Kaggle
+- Google Drive
 - GitHub
 
-## Repository Structure
+## 9. Notebook Structure
 
-The proposed repository organization is:
+| Notebook | Description | Status |
+|---|---|---|
+| `01_Data_Preparation.ipynb` | Dataset exploration, cleaning, preprocessing, and splitting | Completed |
+| `02_Baseline_Model.ipynb` | Baseline training and evaluation | Completed |
+| `03_Data_Augmentation.ipynb` | Data augmentation experiment | Planned |
+| `04_Class_Imbalance.ipynb` | Class imbalance handling experiment | Planned |
+| `05_Combined_Model.ipynb` | Combined techniques experiment | Planned |
+| `06_Results_Analysis.ipynb` | Final comparison and results analysis | Planned |
 
-```text
-Facial-Experience-Recognition---CV/
-│
-├── README.md
-│
-├── notebooks/
-│   ├── 01_Data_Preparation.ipynb
-│   ├── 02_Baseline_Model.ipynb
-│   ├── 03_Data_Augmentation.ipynb
-│   ├── 04_Class_Imbalance.ipynb
-│   └── 05_Combined_Model.ipynb
-│
-├── results/
-│   ├── baseline/
-│   ├── data_augmentation/
-│   ├── class_imbalance/
-│   └── combined/
-│
-└── reports/
-    └── FER2013_Progress_Report.docx
-```
+## 10. Saved Outputs
 
-## How to Run
+The baseline workflow generates 26 files, including the dataset splits and experimental outputs.
 
-1. Clone or download the GitHub repository.
-2. Open the required notebook in Google Colab.
-3. Select T4 GPU from the runtime settings.
-4. Download or access the FER2013 dataset.
-5. Run the notebook cells in order.
-6. Review the training curves and evaluation results.
-7. Save the trained model and experimental results.
+### Dataset Splits
 
-## Project Progress
+- `train.csv`
+- `validation.csv`
+- `test.csv`
 
-- [x] Dataset Exploration
-- [x] Dataset Cleaning and Preparation
-- [x] Class Distribution Analysis
-- [x] Baseline CNN Development
-- [x] Baseline Model Evaluation
-- [x] Data Augmentation Experiment
-- [x] Class Imbalance Handling
-- [x] Classification Reports
-- [x] Confusion Matrices
-- [x] Preliminary Results Comparison
-- [ ] Combined Approach
-- [ ] Multiple Random Seed Experiments
-- [ ] Final Comparative Analysis
-- [ ] Final Research Report
+### Model Checkpoints
 
-## Limitations
+- `baseline_seed_42.pth`
+- `baseline_seed_123.pth`
+- `baseline_seed_2026.pth`
 
-- Significant class imbalance in FER2013.
-- Low-resolution grayscale images.
-- Similar visual characteristics between some expressions.
-- Potential ambiguity in expression labels.
-- Signs of model overfitting.
-- Current results do not establish consistency across
-  multiple random seeds.
+### Training and Evaluation Results
 
-## Future Work
+For each seed (42, 123, and 2026):
 
-- Combine data augmentation and class imbalance handling.
-- Repeat experiments using multiple random seeds.
-- Analyze the consistency of experimental results.
-- Investigate persistent classification errors.
-- Complete the final comparative analysis.
+- `baseline_history_seed_{seed}.csv`
+- `baseline_curves_seed_{seed}.png`
+- `baseline_confusion_matrix_seed_{seed}.png`
+- `baseline_confusion_matrix_seed_{seed}.csv`
+- `baseline_report_seed_{seed}.csv`
 
-## Conclusion
+### Summary Files
 
-This project provides a controlled experimental investigation
-of facial expression recognition using CNNs.
+- `baseline_validation_summary.csv`
+- `baseline_results.csv`
+- `baseline_summary.csv`
+- `baseline_per_class_recall.csv`
+- `baseline_per_class_recall.png`
 
-The preliminary results demonstrate the importance of evaluating
-both overall accuracy and class-level performance.
+## 11. How to Run the Project
 
-Although data augmentation achieved higher overall accuracy,
-class imbalance handling improved Macro F1-score and recognition
-of underrepresented expressions.
+1. Download the FER2013 dataset from the provided Kaggle link.
+2. Upload the dataset ZIP file as `archive.zip` to Google Drive.
+3. Open `01_Data_Preparation.ipynb` in Google Colab.
+4. Connect Google Drive and configure the dataset and output paths.
+5. Run all cells to prepare and save the dataset splits.
+6. Open `02_Baseline_Model.ipynb`.
+7. Enable a GPU runtime.
+8. Ensure that `save_dir` points to the folder containing the saved dataset splits.
+9. Run all cells to train and evaluate the baseline model using the three random seeds.
+10. Review the generated model checkpoints, tables, and figures.
 
-The final conclusion will be established after completing
-all planned experiments.
+For subsequent experiments, reuse the existing verified CSV splits rather than creating new splits.
 
----
+## 12. Limitations
 
-**Academic Deep Learning Project | 2026**
+- FER2013 contains imbalanced expression classes.
+- The images have limited spatial resolution.
+- Exact duplicate screening does not guarantee the absence of near-duplicate images or identity-level overlap.
+- The original test set was retained, including any internal duplicates or label inconsistencies that may be present.
+- Three random seeds provide a limited estimate of training variability.
+- Facial expression predictions do not establish a person's actual emotional state.
+- Reproducibility may be affected by differences in hardware and software environments.
 
-**University College of Applied Sciences (UCAS)**
+## 13. Current Project Status
+
+Data preparation and baseline CNN development have been completed.
+
+The remaining experiments will investigate data augmentation, class imbalance handling, and their combined effects using the established baseline protocol.
+
+The baseline results will serve as the reference for evaluating the remaining experimental settings.
